@@ -4,3 +4,4 @@ One line per merged pull request, newest at the bottom.
 
 - 2026-11-20: docs: add the agentos working plan (PHASES.md, TASKS.md, REPORT.md) so every agent has ordered, verifiable work.
 - 2026-11-30: docs: map backend/main.py, all routers in backend/routers/, and all services in backend/services/ in docs/agentos/RESEARCH.md (verified with pytest: 141 passed).
+- 2026-11-30: docs: add docs/ARCHITECTURE.md covering request flow, router/service inventory, and database schema for TASK-355 (verified with python -m pytest: 141 passed).
