@@ -9,7 +9,7 @@ above it is done.
 - [x] Research: map `backend/main.py`, every router in `backend/routers/`, and every service in `backend/services/`, and note for each: purpose, endpoints or entry points, and the tables it touches.
 - [x] Write `docs/ARCHITECTURE.md` with the request flow (HTMX request to router to service to SQLite and back through a Jinja template), the router and service inventory, and the database schema as defined in `backend/database.py`.
 - [x] Write `docs/CONFIGURATION.md` listing every environment variable validated by `backend/config.py`, what it is for, and whether it is required, with no values and no secrets.
-- [ ] Review: link both documents from README.md and confirm no secret, `.env` content, em dash, or en dash appears in the added text.
+- [x] Review: link both documents from README.md and confirm no secret, `.env` content, em dash, or en dash appears in the added text.
 - [ ] Improvement: add a short "where to start" paragraph to `docs/ARCHITECTURE.md` naming the three files a new contributor should read first.
 
 ## Phase 2: Close the test gaps in the AI and calendar surfaces

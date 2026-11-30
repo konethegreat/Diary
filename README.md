@@ -1,37 +1,37 @@
-# ✦ Diary — AI-Augmented Personal Life Log
+# ✦ Diary - AI-Augmented Personal Life Log
 
 A single-user, installable (PWA) daily diary with AI superpowers. Built almost
-entirely in Python (FastAPI + HTMX) — no hand-written JavaScript beyond a tiny
+entirely in Python (FastAPI + HTMX) - no hand-written JavaScript beyond a tiny
 service worker and one helper file. Your entries live in a local SQLite
 database on your own machine and never touch the public internet.
 
 > **Source-available, noncommercial.** This project is licensed under the
-> PolyForm Noncommercial License 1.0.0 — free to use, modify, and share for
+> PolyForm Noncommercial License 1.0.0 - free to use, modify, and share for
 > noncommercial purposes only. See [LICENSE.md](LICENSE.md).
 
 ## Features
 
-- **Today** — brain-dump messy notes; one click and AI polishes them into clean
-  markdown and scores your mood (1–5). Tag entries with topics, see "on this
+- **Today** - brain-dump messy notes; one click and AI polishes them into clean
+  markdown and scores your mood (1-5). Tag entries with topics, see "on this
   day" memories, and read a daily **morning brief** (weather, holidays, agenda,
   and yesterday's entries woven into your priorities).
-- **Topics** — six presets (Work, Personal, Discovery, Growth, Failure,
+- **Topics** - six presets (Work, Personal, Discovery, Growth, Failure,
   Struggle) plus your own custom ones. Get an **AI summary** of any topic over a
-  month or all-time — in the app and as a downloadable PDF.
-- **Calendar** — month view with entry dots, reminders, holidays, and mood
+  month or all-time - in the app and as a downloadable PDF.
+- **Calendar** - month view with entry dots, reminders, holidays, and mood
   emoji.
-- **Review** — a weekly AI reflection with a 7-day mood chart.
-- **Coach** — a monthly AI coach that *remembers who you are*: it reads the
+- **Review** - a weekly AI reflection with a 7-day mood chart.
+- **Coach** - a monthly AI coach that *remembers who you are*: it reads the
   month's entries, adapts to your mood (comfort after rough months, a push after
   strong ones), quotes your own words back to you, and follows up on last
   month's challenge.
-- **Ask my diary (RAG)** — semantic search over every entry. "What bug did I fix
+- **Ask my diary (RAG)** - semantic search over every entry. "What bug did I fix
   in the routing logic last month?" gets a sourced answer.
-- **PDF export** — any day, any month, any topic (with its AI summary), or your
+- **PDF export** - any day, any month, any topic (with its AI summary), or your
   complete archive.
-- **Provider toggle** — switch between the Claude API (on the go) and local
+- **Provider toggle** - switch between the Claude API (on the go) and local
   Ollama (at your desk, free, fully private) with one click in the nav bar.
-- **Single-user gatekeeper** — the repo can be public; only your email can log
+- **Single-user gatekeeper** - the repo can be public; only your email can log
   in (Google OAuth), and everyone else gets a hard 403.
 
 ## Quick start
@@ -43,8 +43,9 @@ pip install -r requirements.txt
 ```
 
 Create a `.env` file in the project root. There is deliberately **no**
-`.env.example` — every variable is documented in `backend/config.py`, which
-**fails fast** if anything required is missing. At minimum you need:
+`.env.example` - every variable is documented in `backend/config.py` and
+[docs/CONFIGURATION.md](docs/CONFIGURATION.md), which **fails fast** if
+anything required is missing. At minimum you need:
 
 ```dotenv
 ALLOWED_EMAIL=you@example.com
@@ -94,8 +95,8 @@ phone **without ever being exposed to the public internet**:
 
 ## Security
 
-The security model — single-user gatekeeper, secrets confined to `.env`, strict
-CSP, tailnet-only deployment, and fail-fast configuration — is documented in
+The security model - single-user gatekeeper, secrets confined to `.env`, strict
+CSP, tailnet-only deployment, and fail-fast configuration - is documented in
 [SECURITY.md](SECURITY.md), which also explains how to report a vulnerability.
 
 ## License & contributing
@@ -119,11 +120,13 @@ Ollama, Anthropic, or ntfy instance still needs its own live check.
 
 ### Terms
 
-- **License:** [LICENSE.md](LICENSE.md) — PolyForm Noncommercial 1.0.0
+- **License:** [LICENSE.md](LICENSE.md) - PolyForm Noncommercial 1.0.0
   (noncommercial use only; copyright © 2026 Kone Tshivhinda).
 - **Contributors:** [CONTRIBUTORS.md](CONTRIBUTORS.md).
 
 ## Architecture
 
-See `CLAUDE.md`, `backend/CLAUDE.md`, and `frontend/CLAUDE.md` for the full map,
-invariants, and conventions.
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the request flow, router
+and service inventory, and SQLite schema, and [docs/CONFIGURATION.md](docs/CONFIGURATION.md)
+for all environment variables. See `CLAUDE.md`, `backend/CLAUDE.md`, and
+`frontend/CLAUDE.md` for invariants and conventions.
