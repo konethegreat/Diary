@@ -2,6 +2,10 @@
 
 Diary is a single-user FastAPI and HTMX web application backed by a local SQLite database. The server renders full HTML pages and HTML partial fragments with Jinja2, while HTMX handles in-page updates without a separate frontend build step.
 
+## Where to Start
+
+New contributors should read three files first: `backend/main.py` to see how the FastAPI app, middleware pipeline, routers, and scheduled jobs are assembled; `backend/models.py` to understand the five SQLite ORM tables (`Topic`, `Entry`, `Reminder`, `Setting`, `Brief`) shared across the app; and `backend/routers/diary.py` to see the end-to-end HTMX, service, and Jinja2 partial response pattern in action.
+
 ## Request Flow
 
 Every HTTP interaction follows the same path from browser to SQLite and back:
