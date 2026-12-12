@@ -14,7 +14,7 @@ above it is done.
 
 ## Phase 2: Close the test gaps in the AI and calendar surfaces
 
-- [ ] Experiment: run the suite with coverage (`pytest --cov=backend`) once and record which modules in `backend/routers/` and `backend/services/` fall below 60 percent.
+- [x] Experiment: run the suite with coverage (`pytest --cov=backend`) once and record which modules in `backend/routers/` and `backend/services/` fall below 60 percent.
 - [ ] Add `tests/test_brief.py` covering the morning brief success path with a stubbed AI service, the empty-data path, and a provider failure.
 - [ ] Add `tests/test_coach.py` covering the monthly coach success path, the month with no entries, and a provider failure.
 - [ ] Add `tests/test_review.py` covering the weekly review success path, the week with no entries, and the mood chart data shape.
