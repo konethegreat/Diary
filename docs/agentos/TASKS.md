@@ -19,7 +19,7 @@ above it is done.
 - [x] Add `tests/test_coach.py` covering the monthly coach success path, the month with no entries, and a provider failure.
 - [ ] Add `tests/test_review.py` covering the weekly review success path, the week with no entries, and the mood chart data shape.
 - [x] Add `tests/test_calendar.py` covering the month view, reminders on a day, and the holiday stub returning nothing.
-- [ ] Improvement: factor the repeated stubbed-provider setup into `tests/helpers.py` so the new modules use one fixture instead of four copies.
+- [x] Improvement: factor the repeated stubbed-provider setup into `tests/helpers.py` so the new modules use one fixture instead of four copies.
 
 ## Phase 3: Dependency and data safety
 
