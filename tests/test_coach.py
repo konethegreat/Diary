@@ -5,6 +5,8 @@ conftest.py's autouse FakeNetwork intercepts any outbound HTTP calls.
 """
 from datetime import date
 
+from helpers import stub_ai_complete
+
 from backend.models import Setting
 from backend.routers import coach as coach_router
 from backend.services import ai
@@ -31,17 +33,14 @@ def test_coach_success_renders_advice_and_persists_session_and_profile(
     db.add(Setting(key="coach:2026-03", value="March challenge: rest on Sundays."))
     db.commit()
 
-    calls = []
-
-    async def fake_complete(_db, system, prompt, max_tokens=1500):
-        calls.append({"system": system, "prompt": prompt, "max_tokens": max_tokens})
+    def fake_reply(system, _prompt, _max_tokens):
         if system == ai.COACH_SYSTEM:
             return "**Strong month.** You handled the tough deploy."
         if system == ai.COACH_PROFILE_SYSTEM:
             return "Updated notes: shipped project kickoff."
         raise AssertionError(f"unexpected system prompt: {system}")
 
-    monkeypatch.setattr(coach_router.ai, "complete", fake_complete)
+    calls = stub_ai_complete(monkeypatch, fake_reply)
 
     response = client.post("/api/coach", data={"ym": "2026-04"})
 
@@ -82,14 +81,15 @@ def test_coach_empty_month_returns_error_without_calling_ai(
 ):
     add_entry(title="Wrong month", text="Not in February.", day=date(2026, 3, 1))
 
-    async def fail_if_called(_db, system, prompt, max_tokens=1500):
-        raise AssertionError("AI should not be called for a month with no entries")
-
-    monkeypatch.setattr(coach_router.ai, "complete", fail_if_called)
+    calls = stub_ai_complete(
+        monkeypatch,
+        error=AssertionError("AI should not be called for a month with no entries"),
+    )
 
     response = client.post("/api/coach", data={"ym": "2026-02"})
 
     assert response.status_code == 200
+    assert calls == []
     assert "No entries in February 2026" in response.text
     assert 'class="error"' in response.text
 
@@ -102,10 +102,7 @@ def test_coach_provider_failure_renders_error_and_does_not_cache(
 ):
     add_entry(title="Entry", text="Some notes.", day=date(2026, 5, 10), mood=3)
 
-    async def failing_complete(_db, system, prompt, max_tokens=1500):
-        raise RuntimeError("provider unavailable")
-
-    monkeypatch.setattr(coach_router.ai, "complete", failing_complete)
+    stub_ai_complete(monkeypatch, error=RuntimeError("provider unavailable"))
 
     response = client.post("/api/coach", data={"ym": "2026-05"})
 
@@ -125,12 +122,12 @@ def test_coach_profile_update_failure_still_saves_and_returns_advice(
     db.add(Setting(key=coach_router.PROFILE_KEY, value="Keep this profile."))
     db.commit()
 
-    async def partial_failure(_db, system, prompt, max_tokens=1500):
+    def partial_failure(system, _prompt, _max_tokens):
         if system == ai.COACH_SYSTEM:
             return "Solid progress this month."
         raise RuntimeError("profile update failed")
 
-    monkeypatch.setattr(coach_router.ai, "complete", partial_failure)
+    stub_ai_complete(monkeypatch, partial_failure)
 
     response = client.post("/api/coach", data={"ym": "2026-06"})
 

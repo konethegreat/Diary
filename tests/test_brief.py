@@ -6,7 +6,7 @@ conftest.py's autouse FakeNetwork intercepts any outbound HTTP calls.
 from datetime import date, timedelta
 
 import pytest
-from helpers import run
+from helpers import run, stub_ai_complete
 
 from backend.models import Brief, Reminder
 from backend.services import brief as brief_service
@@ -21,15 +21,9 @@ def test_brief_success_returns_rendered_brief_and_caches_it(
     db.add(Reminder(text="Send invoice", due_date=today))
     db.commit()
 
-    captured = {}
-
-    async def fake_complete(_db, system, prompt, max_tokens=1500):
-        captured["system"] = system
-        captured["prompt"] = prompt
-        captured["max_tokens"] = max_tokens
-        return "**Good morning.** Focus on sending the invoice."
-
-    monkeypatch.setattr(brief_service.ai, "complete", fake_complete)
+    calls = stub_ai_complete(
+        monkeypatch, "**Good morning.** Focus on sending the invoice."
+    )
 
     response = client.get("/api/brief")
 
@@ -37,10 +31,11 @@ def test_brief_success_returns_rendered_brief_and_caches_it(
     assert "<strong>Good morning.</strong>" in response.text
     assert "Focus on sending the invoice." in response.text
     assert "Couldn't generate the brief" not in response.text
-    assert captured["system"] == brief_service.BRIEF_SYSTEM
-    assert captured["max_tokens"] == 600
-    assert "Sprint\nWrapped sprint" in captured["prompt"]
-    assert f"- Send invoice (due {today})" in captured["prompt"]
+    assert len(calls) == 1
+    assert calls[0]["system"] == brief_service.BRIEF_SYSTEM
+    assert calls[0]["max_tokens"] == 600
+    assert "Sprint\nWrapped sprint" in calls[0]["prompt"]
+    assert f"- Send invoice (due {today})" in calls[0]["prompt"]
 
     db.expire_all()
     saved = db.get(Brief, today)
@@ -52,22 +47,18 @@ def test_brief_empty_data_builds_empty_markers_and_returns_brief(
     client, db, monkeypatch
 ):
     today = date.today()
-    captured = {}
-
-    async def fake_complete(_db, system, prompt, max_tokens=1500):
-        captured["prompt"] = prompt
-        return "Quiet morning with no open items."
-
-    monkeypatch.setattr(brief_service.ai, "complete", fake_complete)
+    calls = stub_ai_complete(monkeypatch, "Quiet morning with no open items.")
 
     response = client.get("/api/brief")
 
     assert response.status_code == 200
     assert "Quiet morning with no open items." in response.text
-    assert f"Today is {today.strftime('%A, %B %d, %Y')}." in captured["prompt"]
-    assert "Calendar events today:\n- (none)" in captured["prompt"]
-    assert "Open reminders:\n- (none)" in captured["prompt"]
-    assert "Yesterday's diary:\n(no entries)" in captured["prompt"]
+    assert len(calls) == 1
+    prompt = calls[0]["prompt"]
+    assert f"Today is {today.strftime('%A, %B %d, %Y')}." in prompt
+    assert "Calendar events today:\n- (none)" in prompt
+    assert "Open reminders:\n- (none)" in prompt
+    assert "Yesterday's diary:\n(no entries)" in prompt
 
     db.expire_all()
     saved = db.get(Brief, today)
@@ -78,10 +69,7 @@ def test_brief_empty_data_builds_empty_markers_and_returns_brief(
 def test_brief_provider_failure_renders_error_and_does_not_cache(
     client, db, monkeypatch
 ):
-    async def failing_complete(_db, system, prompt, max_tokens=1500):
-        raise RuntimeError("provider unavailable")
-
-    monkeypatch.setattr(brief_service.ai, "complete", failing_complete)
+    stub_ai_complete(monkeypatch, error=RuntimeError("provider unavailable"))
 
     response = client.get("/api/brief")
 
