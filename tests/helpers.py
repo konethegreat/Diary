@@ -21,3 +21,21 @@ def make_session_cookie(email: str) -> str:
     signer = itsdangerous.TimestampSigner(settings.SECRET_KEY)
     payload = base64.b64encode(json.dumps({"email": email}).encode("utf-8"))
     return signer.sign(payload).decode("utf-8")
+
+
+def stub_ai_complete(monkeypatch, reply="", *, error=None):
+    """Stub backend.services.ai.complete and return the recorded call list."""
+    from backend.services import ai
+
+    calls = []
+
+    async def _fake_complete(_db, system, prompt, max_tokens=1500):
+        calls.append({"system": system, "prompt": prompt, "max_tokens": max_tokens})
+        if error is not None:
+            raise error
+        if callable(reply):
+            return reply(system, prompt, max_tokens)
+        return reply
+
+    monkeypatch.setattr(ai, "complete", _fake_complete)
+    return calls
